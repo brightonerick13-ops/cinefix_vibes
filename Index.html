@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinefix_vibes | Trending Movies</title>
+<meta name="description" content="Cinefix_vibes - Discover trending movies with real posters, trailers, and ratings.">
+<meta name="robots" content="index, follow">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#0d0d0d;
+  color:white;
+}
+header{
+  text-align:center;
+  padding:30px;
+  background:#000;
+  font-size:28px;
+  color:#ff3c00;
+}
+nav{
+  text-align:center;
+  margin:10px 0;
+}
+nav button{
+  margin:0 5px;
+  padding:8px 15px;
+  border:none;
+  border-radius:8px;
+  background:#ff3c00;
+  color:white;
+  cursor:pointer;
+  transition:0.2s;
+}
+nav button:hover{background:#e63e00;}
+.search-bar{
+  text-align:center;
+  margin:20px 0;
+}
+.search-bar input{
+  width:70%;
+  padding:8px 15px;
+  border-radius:8px;
+  border:none;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  padding:40px;
+}
+.card{
+  background:#1a1a1a;
+  border-radius:15px;
+  overflow:hidden;
+  transition:0.3s;
+}
+.card:hover{transform:scale(1.05);}
+.card img{width:100%;}
+.card-content{padding:15px;}
+.card h3{margin:10px 0;color:#ff3c00;}
+.card p{font-size:14px;color:#ccc;}
+.rating{color:gold;font-size:14px;}
+.trailer-btn{
+  margin-top:5px;
+  padding:6px 12px;
+  background:#ff3c00;
+  border:none;
+  border-radius:6px;
+  color:white;
+  cursor:pointer;
+  transition:0.2s;
+}
+.trailer-btn:hover{background:#e63e00;}
+footer{text-align:center;padding:20px;background:#000;color:#777;}
+@media(max-width:600px){.search-bar input{width:90%;}}
+</style>
+</head>
+
+<body>
+
+<header>🎬 Cinefix_vibes | Trending Movies</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search movies...">
+</div>
+
+<nav>
+  <button onclick="filterCategory('All')">All</button>
+  <button onclick="filterCategory('Action')">Action</button>
+  <button onclick="filterCategory('Horror')">Horror</button>
+  <button onclick="filterCategory('Comedy')">Comedy</button>
+  <button onclick="filterCategory('Sci-Fi')">Sci-Fi</button>
+</nav>
+
+<div class="grid" id="movieGrid"></div>
+
+<footer>Data provided by TMDB | © 2026 Cinefix_vibes</footer>
+
+<script>
+const apiKey = "dad82fe705424bd1246e75c5c056311e";
+let moviesData = [];
+const categoriesMap = {
+  28:'Action', 12:'Adventure', 16:'Animation', 35:'Comedy', 27:'Horror', 878:'Sci-Fi', 53:'Thriller'
+};
+
+const movieGrid = document.getElementById("movieGrid");
+
+// Fetch trending movies
+fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${apiKey}`)
+.then(res => res.json())
+.then(data => {
+  moviesData = data.results.map(movie=>{
+    movie.category = movie.genre_ids.map(id => categoriesMap[id]).filter(Boolean);
+    return movie;
+  });
+  displayMovies(moviesData);
+});
+
+// Display movies
+function displayMovies(movies){
+  movieGrid.innerHTML = "";
+  movies.forEach(movie=>{
+    const poster = movie.poster_path ? "https://image.tmdb.org/t/p/w500" + movie.poster_path : "https://via.placeholder.com/500x750?text=No+Image";
+    const trailerLink = `https://www.youtube.com/results?search_query=${encodeURIComponent(movie.title+" trailer")}`;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <img src="${poster}" alt="${movie.title}">
+      <div class="card-content">
+        <h3>${movie.title}</h3>
+        <p>${movie.release_date || 'TBA'}</p>
+        <p class="rating">⭐ ${movie.vote_average}</p>
+        <p>${movie.overview.substring(0,100)}...</p>
+        <button class="trailer-btn" onclick="window.open('${trailerLink}','_blank')">Watch Trailer</button>
+      </div>
+    `;
+    movieGrid.appendChild(card);
+  });
+}
+
+// Search function
+document.getElementById("searchInput").addEventListener("input", function(){
+  const query = this.value.toLowerCase();
+  const filtered = moviesData.filter(m=>m.title.toLowerCase().includes(query));
+  displayMovies(filtered);
+});
+
+// Filter by category
+function filterCategory(category){
+  if(category==='All'){displayMovies(moviesData);return;}
+  const filtered = moviesData.filter(m=>m.category.includes(category));
+  displayMovies(filtered);
+}
+</script>
+
+</body>
+</html>
